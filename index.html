@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Beauty ADS</title>
+  <style>
+    /* =============================
+       Beauty ADS — UI Clara & Femenina
+       Paleta luminosa en rosas, lilas y turquesas.
+       Sin cabeceras fijas. Enfoque en legibilidad.
+    ============================== */
+    :root{
+      /* Colores principales */
+      --pink:#ff3c8c;           /* Botón primario */
+      --pink-600:#ff2e82;       /* Hover primario */
+      --pink-light:#ff8fc4;     /* Botón copiar */
+      --pink-soft:#ffe6f2;      /* Estado pendiente (rosa pálido) */
+      --yellow-soft:#fff5cc;    /* Alterno pendiente */
+      --green:#25cf43;          /* Listo */
+      --lilac:#8c52ff;          /* Acento */
+      --turq:#27d5d1;           /* Acento */
+
+      /* Superficies y texto */
+      --bg:#faf7fb;             /* Fondo general claro */
+      --card:#ffffff;           /* Tarjetas */
+      --text:#2a2236;           /* Texto principal */
+      --muted:#6b6780;          /* Texto secundario */
+      --border:#eadff8;         /* Bordes suaves */
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background: var(--bg);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial;
+      color:var(--text); line-height:1.6;
+      background-image: radial-gradient(60rem 60rem at -10% -10%, #ffe9f5 0%, rgba(255,255,255,0) 60%),
+                        radial-gradient(48rem 48rem at 110% -10%, #e8e1ff 0%, rgba(255,255,255,0) 55%),
+                        radial-gradient(42rem 42rem at 50% 120%, #daf7f6 0%, rgba(255,255,255,0) 55%);
+      background-attachment: fixed;
+    }
+
+    .wrap{max-width:1180px; margin:0 auto; padding:24px}
+    .appTitle{font-weight:900; letter-spacing:.2px; font-size:clamp(26px,2.6vw,34px); margin:0}
+    .sub{color:var(--muted); margin:6px 0 22px}
+
+    /* Pills de navegación (no fijas) */
+    .nav{display:grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap:12px; margin: 16px 0 18px}
+    .pill{border:1px solid var(--border); background: var(--card);
+      padding:12px 10px; border-radius:14px; text-align:center; cursor:pointer; user-select:none; transition:.18s transform, .18s box-shadow, .18s border-color;
+      display:flex; align-items:center; justify-content:center; gap:8px; font-weight:800}
+    .pill:hover{transform: translateY(-1px); box-shadow:0 8px 18px rgba(140,82,255,.12)}
+    .pill.active{border-color:#d9c9ff; box-shadow:0 0 0 4px rgba(140,82,255,.12)}
+
+    /* KPIs */
+    .stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin: 4px 0 20px}
+    .card{border:1px solid var(--border); background: var(--card); border-radius:18px; padding:16px; box-shadow:0 8px 20px rgba(0,0,0,.03)}
+    .card h4{margin:0 0 6px; font-size:13px; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:.6px}
+    .kpi{font-size: clamp(22px, 2.8vw, 28px); font-weight:900}
+    .bar{height:10px; background:#f1e9ff; border-radius:999px; overflow:hidden}
+    .bar > span{display:block; height:100%; width:0%; background: linear-gradient(90deg, var(--turq), var(--lilac), var(--pink)); transition: width .4s ease}
+
+    /* Secciones */
+    section{display:none}
+    section.active{display:block}
+
+    /* Paneles y cajas */
+    .panel{display:grid; gap:16px}
+    .panel .row{display:grid; gap:12px}
+    @media (min-width: 920px){ .panel .row{grid-template-columns: 1.1fr 1fr} }
+
+    .box{border:1px solid var(--border); background: var(--card); border-radius:16px; padding:16px; box-shadow:0 4px 16px rgba(0,0,0,.04)}
+    .box h3{margin:0 0 10px; font-size:18px}
+    .callout{border-radius:14px; padding:12px 14px; font-weight:700}
+    .callout.info{background:#edf8ff; border:1px solid #cfeaff; color:#124b6a}
+    .callout.warn{background:#fff6e5; border:1px solid #ffe1b3; color:#7a4b00}
+    .callout.ok{background:#eaf9ef; border:1px solid #ccefd6; color:#0f5f25}
+
+    .tag{display:inline-flex; padding:6px 10px; gap:8px; align-items:center; border-radius:999px; font-weight:800; font-size:12px}
+    .pending{background: var(--pink-soft); color:#8a3a5c}
+    .ready{background: #d9fbe3; color:#0f5f25}
+
+    /* Botones */
+    .btn{appearance:none; border:0; padding:10px 14px; border-radius:12px; font-weight:900; cursor:pointer; transition:.18s transform, .18s box-shadow, .18s background-color; white-space:nowrap}
+    .btn:active{transform: translateY(1px)}
+    .btn-primary{background: var(--pink); color:white; box-shadow:0 8px 22px rgba(255,60,140,.22)}
+    .btn-primary:hover{background: var(--pink-600)}
+    .btn-copy{background: var(--pink-light); color:#3b1031}
+    .btn-ghost{background: transparent; border:1px dashed var(--border); color:var(--text)}
+    .btn-status{background: var(--pink-soft); color:#7a2b56}
+    .btn-status.ready{background: var(--green); color:white}
+
+    .grid{display:grid; gap:12px}
+    .grid.cols-2{grid-template-columns: repeat(2, minmax(0,1fr))}
+    .grid.cols-3{grid-template-columns: repeat(3, minmax(0,1fr))}
+    @media (max-width: 840px){ .grid.cols-2, .grid.cols-3{grid-template-columns: 1fr} }
+
+    ul.clean{margin:8px 0 0 0; padding-left:20px}
+    ul.clean li{margin:6px 0}
+
+    .ad{border:1px solid var(--border); border-radius:16px; padding:14px; background: var(--card); box-shadow:0 6px 16px rgba(0,0,0,.04)}
+    .ad header{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
+    .label{font-size:12px; color:var(--muted); font-weight:800; letter-spacing:.3px}
+    .muted{color:var(--muted)}
+    .inline{display:inline-flex; gap:8px; align-items:center}
+
+    .footerNav{display:flex; justify-content:space-between; gap:10px; margin-top:18px}
+
+    /* Toast */
+    #toast{position: fixed; left:50%; transform: translateX(-50%); bottom: 18px; background: rgba(30,14,26,.92); color:#fff; padding:10px 14px; border-radius:10px; font-weight:800; display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="appTitle">Beauty ADS</h1>
+    <p class="sub">Plataforma operativa para ejecutar campañas en Meta Ads siguiendo el documento oficial. Interfaz pensada para equipos no técnicos.</p>
+
+    <div class="nav" role="tablist">
+      <div class="pill active" data-section="0" onclick="showSection(0)">0️⃣ Preparación</div>
+      <div class="pill" data-section="1" onclick="showSection(1)">1️⃣ Campaña</div>
+      <div class="pill" data-section="2" onclick="showSection(2)">2️⃣ Conjuntos</div>
+      <div class="pill" data-section="3" onclick="showSection(3)">3️⃣ Anuncios</div>
+      <div class="pill" data-section="4" onclick="showSection(4)">4️⃣ Publicar</div>
+    </div>
+
+    <div class="stats">
+      <div class="card"><h4>Progreso global</h4><div class="kpi"><span id="kpiPct">0</span>%</div><div class="bar" aria-hidden="true"><span id="barFill"></span></div></div>
+      <div class="card"><h4>Conjuntos Listos</h4><div class="kpi"><span id="kpiSetsReady">0</span>/<span id="kpiSetsTotal">1</span></div></div>
+      <div class="card"><h4>Anuncios Listos</h4><div class="kpi"><span id="kpiAdsReady">0</span>/<span id="kpiAdsTotal">8</span></div></div>
+    </div>
+
+    <!-- Section 0: Preparación -->
+    <section id="section-0" class="active" aria-label="Preparación">
+      <div class="panel">
+        <div class="box">
+          <h3>0) PREPARACIÓN (ANTES DE ENTRAR AL ADMINISTRADOR)</h3>
+          <ul class="clean">
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> Verifica: Página de Facebook y cuenta de Instagram conectadas al Business Manager.</label></li>
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> Método de pago activo.</label></li>
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> Permisos del usuario Anunciante o Administrador.</label></li>
+          </ul>
+          <div class="grid cols-2" style="margin-top:10px">
+            <div class="box">
+              <h3>Biblioteca multimedia</h3>
+              <ul class="clean">
+                <li><label><input type="checkbox" onchange="toggleCheck(this)"> Flyers con nombre (cada uno indica si es para Feed o Historia).</label></li>
+                <li><label><input type="checkbox" onchange="toggleCheck(this)"> 3 videos verticales 9:16 diferentes (renómbralos en librería como: <strong>VID-INT-01</strong>, <strong>VID-INT-02</strong>, <strong>VID-INT-03</strong>).</label></li>
+              </ul>
+            </div>
+            <div class="box">
+              <h3>ManyChat (Instagram)</h3>
+              <ul class="clean">
+                <li><label><input type="checkbox" onchange="toggleCheck(this)"> Canal Instagram conectado.</label></li>
+                <li><label><input type="checkbox" onchange="toggleCheck(this)"> Flujo: <strong>ADS - NAILS - AGOSTO</strong> (entrada: Instagram Ads / Mensajes).</label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="footerNav">
+          <button class="btn btn-ghost" onclick="prevSection()">⟵ Anterior</button>
+          <button class="btn btn-primary" onclick="nextSection()">Siguiente ⟶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Campaña -->
+    <section id="section-1" aria-label="Campaña">
+      <div class="panel">
+        <div class="box">
+          <h3>1) CREAR LA CAMPAÑA</h3>
+          <ul class="clean">
+            <li>Entra al Administrador de Anuncios.</li>
+            <li>Clic Crear.</li>
+            <li>Objetivo de campaña: <strong>Interacción</strong>.</li>
+            <li>Tipo: <strong>Mensajes</strong>. Destino: <strong>Instagram Direct</strong> (asegúrate de seleccionar tu cuenta de IG).</li>
+            <li>Nombre de campaña: <code id="campName">VE | Caracas | IG DMs | Intensivos Uñas | AGO-2025</code>
+              <button class="btn btn-copy" onclick="copyText('#campName')">Copiar</button>
+            </li>
+            <li>Presupuesto de la campaña (CBO): <strong>Activado → US$5/día</strong>.</li>
+            <li>Atribución por defecto (7d clic / 1d vista). No modificar.</li>
+            <li>Guarda y continúa.</li>
+          </ul>
+        </div>
+        <div class="footerNav">
+          <button class="btn btn-ghost" onclick="prevSection()">⟵ Anterior</button>
+          <button class="btn btn-primary" onclick="nextSection()">Siguiente ⟶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Conjuntos -->
+    <section id="section-2" aria-label="Conjuntos de Anuncios">
+      <div class="panel">
+        <div class="box">
+          <div class="inline" style="gap:12px">
+            <h3 style="margin:0">2) CONFIGURAR EL CONJUNTO DE ANUNCIOS (ÚNICO)</h3>
+            <span id="set-status-tag" class="tag pending">Pendiente</span>
+          </div>
+          <div class="grid cols-2">
+            <div class="box">
+              <p class="label">Nombre del conjunto</p>
+              <div class="inline">
+                <code id="setName">AS1 | Caracas | Mujeres 25-38 | Open</code>
+                <button class="btn btn-copy" onclick="copyText('#setName')">Copiar</button>
+              </div>
+              <p class="label" style="margin-top:8px">Conversión/Evento</p>
+              <p><strong>Mensajes en Instagram</strong></p>
+              <p class="label">Público (segmentación abierta)</p>
+              <ul class="clean">
+                <li>Lugar: <strong>Caracas (ciudad)</strong>.</li>
+                <li>Edad: <strong>25–38</strong>.</li>
+                <li>Sexo: <strong>Mujeres</strong>.</li>
+                <li>Idiomas: <strong>Español</strong> (dejar abierto, no filtrar si no es necesario).</li>
+                <li>Detallada (intereses): <strong>no agregar</strong> (dejar vacío).</li>
+              </ul>
+            </div>
+            <div class="box">
+              <p class="label">Ubicaciones</p>
+              <p><strong>Advantage+ (Automáticas)</strong>. No excluir ubicaciones.</p>
+              <p class="label">Programación</p>
+              <p><strong>Publicación inmediata</strong>. Sin límites de horario.</p>
+              <p class="muted">Nota operativa: con US$5/día no crees más conjuntos. Toda la prueba va en este conjunto único para no fragmentar presupuesto.</p>
+              <button id="setStatusBtn" class="btn btn-status" onclick="toggleAdStatus(this, 'set')">Marcar como Listo ✅</button>
+            </div>
+          </div>
+        </div>
+        <div class="footerNav">
+          <button class="btn btn-ghost" onclick="prevSection()">⟵ Anterior</button>
+          <button class="btn btn-primary" onclick="nextSection()">Siguiente ⟶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Anuncios -->
+    <section id="section-3" aria-label="Anuncios">
+      <div class="panel">
+        <div class="box">
+          <h3>3) CONFIGURAR LOS ANUNCIOS (8 CREATIVOS EN EL MISMO CONJUNTO)</h3>
+          <p class="label">Identidad</p>
+          <ul class="clean">
+            <li>Selecciona la <strong>Página de Facebook</strong> y la <strong>Cuenta de Instagram</strong> correctas. <strong>Botón: Enviar mensaje</strong>.</li>
+            <li>Carga cada anuncio como <strong>Crear anuncio</strong> (no usar publicación existente). En "Contenido del anuncio" elige <strong>Agregar medios</strong> y selecciona desde la Biblioteca.</li>
+          </ul>
+        </div>
+
+        <!-- Ads List -->
+        <div id="adsList" class="grid">
+          <div class="ad" data-ad="AD1">
+            <header>
+              <div class="inline"><strong>AD1 — Flyer Jelly Tips (Feed + Historia)</strong></div>
+              <div class="inline">
+                <code id="ad1Name">AD1 | IMG | JellyTips | Feed+Story | IGDM</code>
+                <button class="btn btn-copy" onclick="copyText('#ad1Name')">Copiar nombre</button>
+                <button class="btn btn-status" onclick="toggleAdStatus(this)">Pendiente</button>
+              </div>
+            </header>
+            <div class="grid cols-2" style="margin-top:10px">
+              <div>
+                <p class="label">Medios</p>
+                <ul class="clean">
+                  <li>Imagen Feed (el flyer marcado para Feed).</li>
+                  <li>Imagen Historia (el flyer marcado para Historia/Story).</li>
+                  <li>En edición de medios, verifica que Feed muestre el arte de Feed y Stories/Reels el arte vertical.</li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">Variaciones de texto (Primary Text)</p>
+                <ul class="clean">
+                  <li id="ad1v1">"💅 De aficionada a profesional en tiempo récord. Intensivo Jelly Tips en Caracas: teoría + demo + práctica en 1 día. Cupos limitados." CTA: "Escribe JELLY y recibe el temario." <button class="btn btn-copy" onclick="copyText('#ad1v1')">Copiar</button></li>
+                  <li id="ad1v2">"🚀 Uñas perfectas en tu agenda esta semana. Aprende Jelly Tips desde cero con práctica real y certificación." CTA: "Envía INFO y asegura tu lugar." <button class="btn btn-copy" onclick="copyText('#ad1v2')">Copiar</button></li>
+                  <li id="ad1v3">"✨ La técnica que más piden tus clientas. Clase intensiva de Jelly Tips — rápida, rentable y en tendencia." CTA: "Manda JELLY y te paso detalles." <button class="btn btn-copy" onclick="copyText('#ad1v3')">Copiar</button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad" data-ad="AD2">
+            <header>
+              <div class="inline"><strong>AD2 — Flyer Manicura Rusa (Feed + Historia)</strong></div>
+              <div class="inline">
+                <code id="ad2Name">AD2 | IMG | ManiRusa | Feed+Story | IGDM</code>
+                <button class="btn btn-copy" onclick="copyText('#ad2Name')">Copiar nombre</button>
+                <button class="btn btn-status" onclick="toggleAdStatus(this)">Pendiente</button>
+              </div>
+            </header>
+            <div class="grid cols-2" style="margin-top:10px">
+              <div>
+                <p class="label">Medios</p>
+                <ul class="clean">
+                  <li>Imagen Feed + Imagen Historia (según nombres en biblioteca).</li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">Variaciones</p>
+                <ul class="clean">
+                  <li id="ad2v1">"✨ Cutícula limpia, esmaltado perfecto y clientas fieles. Domina la técnica premium que te permite cobrar más." CTA: "Escribe RUSA para recibir info." <button class="btn btn-copy" onclick="copyText('#ad2v1')">Copiar</button></li>
+                  <li id="ad2v2">"💅 Transforma tus servicios en un acabado de lujo. Intensivo de Manicura Rusa con torno y fresas." CTA: "Manda INFO y separa cupo." <button class="btn btn-copy" onclick="copyText('#ad2v2')">Copiar</button></li>
+                  <li id="ad2v3">"🎯 Sube tus precios con un servicio premium. Aprende Manicura Rusa con práctica en modelos reales." CTA: "Escribe RUSA y reserva." <button class="btn btn-copy" onclick="copyText('#ad2v3')">Copiar</button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad" data-ad="AD3">
+            <header>
+              <div class="inline"><strong>AD3 — Flyer Acrílico Básico (Feed + Historia)</strong></div>
+              <div class="inline">
+                <code id="ad3Name">AD3 | IMG | AcrilicoBasico | Feed+Story | IGDM</code>
+                <button class="btn btn-copy" onclick="copyText('#ad3Name')">Copiar nombre</button>
+                <button class="btn btn-status" onclick="toggleAdStatus(this)">Pendiente</button>
+              </div>
+            </header>
+            <div class="grid cols-2" style="margin-top:10px">
+              <div>
+                <p class="label">Medios</p>
+                <ul class="clean">
+                  <li>Imagen Feed + Imagen Historia.</li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">Variaciones</p>
+                <ul class="clean">
+                  <li id="ad3v1">"💸 Si dominas el acrílico, dominas el negocio. Aprende preparación, aplicación y sellado duradero." CTA: "Escribe ACRÍLICO y asegura tu cupo." <button class="btn btn-copy" onclick="copyText('#ad3v1')">Copiar</button></li>
+                  <li id="ad3v2">"💅 Tu base sólida en uñas comienza aquí. Intensivo de Acrílico Básico, todo en 1 día." CTA: "Manda INFO y recibe temario." <button class="btn btn-copy" onclick="copyText('#ad3v2')">Copiar</button></li>
+                  <li id="ad3v3">"🚀 Empieza a ganar con el acrílico desde ya. Clase presencial con práctica y materiales incluidos." CTA: "Escribe ACRÍLICO para más info." <button class="btn btn-copy" onclick="copyText('#ad3v3')">Copiar</button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad" data-ad="AD4">
+            <header>
+              <div class="inline"><strong>AD4 — Flyer Promoción 3×65$</strong></div>
+              <div class="inline">
+                <code id="ad4Name">AD4 | IMG | Promo 3x65 | Feed+Story | IGDM</code>
+                <button class="btn btn-copy" onclick="copyText('#ad4Name')">Copiar nombre</button>
+                <button class="btn btn-status" onclick="toggleAdStatus(this)">Pendiente</button>
+              </div>
+            </header>
+            <div class="grid cols-2" style="margin-top:10px">
+              <div>
+                <p class="label">Medios</p>
+                <ul class="clean">
+                  <li>Imagen Feed + Imagen Historia (arte de la promo).</li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">Variaciones</p>
+                <ul class="clean">
+                  <li id="ad4v1">"🔥 3 cursos por solo 65$. Jelly Tips + Manicura Rusa + Acrílico Básico. Ahorra 20$." CTA: "Escribe COMBO y recibe detalles." <button class="btn btn-copy" onclick="copyText('#ad4v1')">Copiar</button></li>
+                  <li id="ad4v2">"💅 Arma tu combo de técnicas y ahorra. Tres intensivos en Caracas por un precio único." CTA: "Envía INFO y separa cupo." <button class="btn btn-copy" onclick="copyText('#ad4v2')">Copiar</button></li>
+                  <li id="ad4v3">"🚀 Invierte poco, gana mucho. 3 cursos intensivos por 65$, cupos limitados." CTA: "Manda COMBO y te paso el programa." <button class="btn btn-copy" onclick="copyText('#ad4v3')">Copiar</button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad" data-ad="AD5">
+            <header>
+              <div class="inline"><strong>AD5 — Video general intensivos #1 (9:16)</strong></div>
+              <div class="inline">
+                <code id="ad5Name">AD5 | VID | Intensivos | V1 | Reel | IGDM</code>
+                <button class="btn btn-copy" onclick="copyText('#ad5Name')">Copiar nombre</button>
+                <button class="btn btn-status" onclick="toggleAdStatus(this)">Pendiente</button>
+              </div>
+            </header>
+            <div class="grid cols-2" style="margin-top:10px">
+              <div>
+                <p class="label">Medios</p>
+                <ul class="clean">
+                  <li><strong>VID-INT-01</strong> (vertical). Primer segundo con gancho visual (antes/después / manos trabajadas).</li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">Variaciones (elige 3–5 genéricas)</p>
+                <ul class="clean">
+                  <li id="ad5v1">"🎯 Un día que cambia tu vida. Aprende y practica la técnica que más te guste." CTA: "Escribe INFO y recibe el temario." <button class="btn btn-copy" onclick="copyText('#ad5v1')">Copiar</button></li>
+                  <li id="ad5v2">"💅 De principiante a profesional en horas. Intensivos presenciales en Caracas, materiales incluidos." CTA: "Envía INFO y separa tu lugar." <button class="btn btn-copy" onclick="copyText('#ad5v2')">Copiar</button></li>
+                  <li id="ad5v3">"🔥 Capacitación express, resultados reales. Cursos de uñas diseñados para que empieces ya." CTA: "Manda INFO y asegura tu cupo." <button class="btn btn-copy" onclick="copyText('#ad5v3')">Copiar</button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad" data-ad="AD6">
+            <header>
+              <div class="inline"><strong>AD6 — Video general intensivos #2 (9:16)</strong></div>
+              <div class="inline">
+                <code id="ad6Name">AD6 | VID | Intensivos | V2 | Reel | IGDM</code>
+                <button class="btn btn-copy" onclick="copyText('#ad6Name')">Copiar nombre</button>
+                <button class="btn btn-status" onclick="toggleAdStatus(this)">Pendiente</button>
+              </div>
+            </header>
+            <div class="grid cols-2" style="margin-top:10px">
+              <div>
+                <p class="label">Medios</p>
+                <ul class="clean">
+                  <li><strong>VID-INT-02</strong> (vertical).</li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">Variaciones</p>
+                <ul class="clean">
+                  <li id="ad6v1">Reutiliza las 3 anteriores o combínalas con 1–2 de los copys específicos (Jelly/Rusa/Acrílico) si el video lo permite. <button class="btn btn-copy" onclick="copyText('#ad6v1')">Copiar</button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad" data-ad="AD7">
+            <header>
+              <div class="inline"><strong>AD7 — Video general intensivos #3 (9:16)</strong></div>
+              <div class="inline">
+                <code id="ad7Name">AD7 | VID | Intensivos | V3 | Reel | IGDM</code>
+                <button class="btn btn-copy" onclick="copyText('#ad7Name')">Copiar nombre</button>
+                <button class="btn btn-status" onclick="toggleAdStatus(this)">Pendiente</button>
+              </div>
+            </header>
+            <div class="grid cols-2" style="margin-top:10px">
+              <div>
+                <p class="label">Medios</p>
+                <ul class="clean">
+                  <li><strong>VID-INT-03</strong> (vertical).</li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">Variaciones</p>
+                <ul class="clean">
+                  <li id="ad7v1">Mismas reglas que AD6. <button class="btn btn-copy" onclick="copyText('#ad7v1')">Copiar</button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad" data-ad="AD8">
+            <header>
+              <div class="inline"><strong>AD8 — Carrusel Imagen + Clip (opcional si tienes recorte)</strong></div>
+              <div class="inline">
+                <code id="ad8Name">AD8 | CAR | Mix | IGDM</code>
+                <button class="btn btn-copy" onclick="copyText('#ad8Name')">Copiar nombre</button>
+                <button class="btn btn-status" onclick="toggleAdStatus(this)">Pendiente</button>
+              </div>
+            </header>
+            <div class="grid cols-2" style="margin-top:10px">
+              <div>
+                <p class="label">Medios</p>
+                <ul class="clean">
+                  <li>1ª tarjeta: Flyer (ej. Jelly Tips feed).</li>
+                  <li>2ª tarjeta: Recorte corto (5–10s) de uno de los videos.</li>
+                </ul>
+              </div>
+              <div>
+                <p class="label">Variaciones</p>
+                <ul class="clean">
+                  <li id="ad8v1">Usar copys del creativo principal (Jelly o genérico intensivos). <button class="btn btn-copy" onclick="copyText('#ad8v1')">Copiar</button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>Configuraciones finales comunes a todos los anuncios</h3>
+          <ul class="clean">
+            <li>Botón: <strong>Enviar mensaje</strong>.</li>
+            <li>Plantilla de mensaje (en el anuncio): <strong>Dejar plantilla simple</strong> (el flujo real lo gestiona ManyChat al primer DM).</li>
+            <li>Comprobación: <strong>Previsualiza Feed y Stories/Reels</strong> para cada AD y valida que muestra la versión correcta del arte.</li>
+          </ul>
+        </div>
+
+        <div class="footerNav">
+          <button class="btn btn-ghost" onclick="prevSection()">⟵ Anterior</button>
+          <button class="btn btn-primary" onclick="nextSection()">Siguiente ⟶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Publicar -->
+    <section id="section-4" aria-label="Publicar y QA">
+      <div class="panel">
+        <div class="box">
+          <h3>4) PUBLICAR Y QA (CONTROL DE CALIDAD)</h3>
+          <p class="label">Antes de Publicar</p>
+          <ul class="clean">
+            <li>Revisa que CBO = US$5/día.</li>
+            <li>Verifica Destino Mensajes → Instagram.</li>
+            <li>Confirma Caracas, 25–38, Mujeres, sin intereses.</li>
+            <li>Confirma que cada AD tiene 3 variaciones de texto mínimo.</li>
+            <li>Previsualiza todos los placements.</li>
+            <li>Haz clic en Publicar.</li>
+          </ul>
+          <p class="label">Post-publicación (30–60 min)</p>
+          <ul class="clean">
+            <li>Verifica estado "En revisión" → "Activo".</li>
+            <li>Realiza un DM de prueba desde una cuenta externa.</li>
+            <li>Asegura que ManyChat captura la conversación y dispara el flujo <strong>ADS - NAILS - AGOSTO</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3>5) MANYCHAT — CONFIGURACIÓN BÁSICA (OPERATIVO)</h3>
+          <ul class="clean">
+            <li>Conecta Instagram en ManyChat (Settings → Instagram → Connect).</li>
+            <li>Crea/Activa el Flow <strong>ADS - NAILS - AGOSTO</strong> con Instagram Ads como disparador.</li>
+          </ul>
+          <p class="label">Estructura sugerida</p>
+          <ul class="clean">
+            <li>Mensaje de bienvenida + menú rápido (Jelly / Rusa / Acrílico / Promo 3×65$).</li>
+            <li>Bloques por curso con bullets y botón Reservar con 15$ (link a WhatsApp o pago).</li>
+            <li>Falla de respuesta: recordatorio a las 4h.</li>
+            <li>Handover a humano cuando pida hablar con asesora.</li>
+            <li>Campos y tags: <code>curso_interes</code>, <code>LEAD_CALIENTE</code>, <code>INT_JELLY</code>, <code>INT_RUSA</code>, <code>INT_ACRILICO</code>, <code>INT_PROMO3x65</code>.</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3>6) MONITOREO — PRIMEROS 7 DÍAS</h3>
+          <ul class="clean">
+            <li>No edites ni cambies el conjunto/anuncios durante la fase de aprendizaje.</li>
+            <li>Métrica foco: Costo por conversación iniciada en IG y % que avanza en ManyChat hasta reserva.</li>
+            <li>Cada 48–72h: si un AD gasta 0, duplica el AD (misma pieza) cambiando mínimamente el texto o la miniatura.</li>
+            <li>Día 7: pausa 1–2 ADs con peor costo por conversación; deja activos los de mejor rendimiento.</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3>7) ESCALADO (CUANDO AUMENTE PRESUPUESTO)</h3>
+          <ul class="clean">
+            <li>Al subir el presupuesto (p. ej., a US$10–15/d), incrementa de forma progresiva (20–30% por ajuste).</li>
+            <li>Opcional: duplica la campaña y crea 3 conjuntos (uno por curso), manteniendo la segmentación abierta, y replica los mejores ADs de cada tema.</li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3>8) CHECKLIST RÁPIDO PARA EL EQUIPO</h3>
+          <ul class="clean">
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> Objetivo Interacción → Mensajes → Instagram.</label></li>
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> CBO US$5/día.</label></li>
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> 1 conjunto: Caracas, 25–38, Mujeres, sin intereses.</label></li>
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> Ubicaciones Automáticas.</label></li>
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> 8 anuncios (4 flyers Feed+Story + 3 videos 9:16 + 1 carrusel opcional).</label></li>
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> Cada anuncio con 3 variaciones de texto.</label></li>
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> ManyChat ADS - NAILS - AGOSTO conectado.</label></li>
+            <li><label><input type="checkbox" onchange="toggleCheck(this)"> QA: previsualizaciones correctas y DM de prueba recibido.</label></li>
+          </ul>
+        </div>
+
+        <div class="box">
+          <h3>9) MENSAJES GUÍA PARA RESPUESTAS RÁPIDAS (DM)</h3>
+          <ul class="clean">
+            <li>"¡Hola! Soy del equipo. ¿Qué curso te interesa: Jelly Tips, Manicura Rusa o Acrílico Básico?"</li>
+            <li>"Reserva con 15$ tu cupo para Caracas (cupos limitados). ¿Te envío el paso a paso?"</li>
+            <li>"Tenemos promo 3×65$ (ahorras 20$). ¿Quieres armar tu combo?"</li>
+          </ul>
+        </div>
+
+        <div class="footerNav">
+          <button class="btn btn-ghost" onclick="prevSection()">⟵ Anterior</button>
+          <button class="btn btn-primary" onclick="validateCompletion()">🚀 Campaña Completada</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite">Copiado</div>
+
+  <script>
+    const sections = Array.from(document.querySelectorAll('section'));
+    const pills = Array.from(document.querySelectorAll('.pill'));
+
+    function showSection(idx){
+      sections.forEach((s,i)=> s.classList.toggle('active', i===idx));
+      pills.forEach((p,i)=> p.classList.toggle('active', i===idx));
+      updateStats();
+    }
+    function nextSection(){
+      const i = sections.findIndex(s=>s.classList.contains('active'));
+      if(i < sections.length-1) showSection(i+1);
+    }
+    function prevSection(){
+      const i = sections.findIndex(s=>s.classList.contains('active'));
+      if(i>0) showSection(i-1);
+    }
+
+    function copyText(selector){
+      const el = document.querySelector(selector);
+      if(!el) return;
+      let text = el.innerText || el.textContent || '';
+      navigator.clipboard.writeText(text).then(()=>toast('Copiado')).catch(()=>toast('No se pudo copiar'));
+    }
+
+    function toast(msg){
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display='block';
+      setTimeout(()=>{t.style.display='none'}, 1200);
+    }
+
+    function toggleAdStatus(btn, type){
+      const isReady = btn.classList.toggle('ready');
+      btn.textContent = isReady? 'Listo ✅' : 'Pendiente';
+      if(type==='set'){
+        const tag = document.getElementById('set-status-tag');
+        tag.className = 'tag ' + (isReady? 'ready':'pending');
+        tag.textContent = isReady? 'Listo' : 'Pendiente';
+      }
+      updateStats();
+    }
+
+    function updateStats(){
+      const setReady = document.getElementById('setStatusBtn').classList.contains('ready') ? 1 : 0;
+      const setTotal = 1;
+      document.getElementById('kpiSetsReady').textContent = setReady;
+      document.getElementById('kpiSetsTotal').textContent = setTotal;
+      const adButtons = Array.from(document.querySelectorAll('#adsList .btn-status'));
+      const adsReady = adButtons.filter(b=>b.classList.contains('ready')).length;
+      const adsTotal = adButtons.length;
+      document.getElementById('kpiAdsReady').textContent = adsReady;
+      document.getElementById('kpiAdsTotal').textContent = adsTotal;
+      const pct = Math.round((setReady/setTotal)*50 + (adsReady/adsTotal)*50);
+      document.getElementById('kpiPct').textContent = pct;
+      document.getElementById('barFill').style.width = pct + '%';
+    }
+
+    function toggleCheck(input){
+      input.closest('label').style.opacity = input.checked? .75 : 1;
+    }
+
+    function validateCompletion(){
+      const setOk = document.getElementById('setStatusBtn').classList.contains('ready');
+      const adButtons = Array.from(document.querySelectorAll('#adsList .btn-status'));
+      const adsOk = adButtons.length>0 && adButtons.every(b=>b.classList.contains('ready'));
+      if(setOk && adsOk){
+        alert('🎉 Campaña Completada: Todos los conjuntos y anuncios están en estado Listo ✅');
+      }else{
+        const missing = [];
+        if(!setOk) missing.push('Conjunto');
+        if(!adsOk) missing.push('Anuncios');
+        alert('Aún faltan por marcar como Listo: ' + missing.join(', '));
+      }
+    }
+
+    updateStats();
+  </script>
+</body>
+</html>
